@@ -67,17 +67,14 @@ def evaluate_model(pipeline: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) 
 def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
 
-    # 1. Load dataset
     data = pd.read_csv(DATA_PATH)
     X = data.drop(columns=["Potability"])
     y = data["Potability"]
 
-    # 2. Stratified 80/20 train-test split
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
     )
 
-    # 3. Train and evaluate all three models
     pipelines = build_pipelines()
     results = {}
     rf_feature_importance = {}
@@ -93,11 +90,9 @@ def main():
                 for col, imp in zip(X.columns, importances)
             }
 
-    # 4. Select best model by F1-score (balances precision and recall on imbalanced data)
     best_model_name = max(results, key=lambda m: results[m]["f1_score"])
     best_pipeline = pipelines[best_model_name]
 
-    # 5. Save best pipeline and metrics
     joblib.dump(best_pipeline, MODEL_PATH)
 
     summary = {
@@ -113,7 +108,6 @@ def main():
     with open(METRICS_PATH, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    # 6. Print comparison table
     print("\n=== AquaCheck Model Comparison (Test Set) ===")
     df_results = pd.DataFrame(results).T[["accuracy", "precision", "recall", "f1_score"]]
     print(df_results.to_string())

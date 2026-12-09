@@ -26,7 +26,6 @@ DATA_PATH = os.path.join(BASE_DIR, "data", "water_potability.csv")
 MODEL_PATH = os.path.join(BASE_DIR, "model", "water_model.joblib")
 METRICS_PATH = os.path.join(BASE_DIR, "model", "metrics.json")
 
-# ---------- Styling ----------
 st.markdown(
     """
     <style>
@@ -71,8 +70,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------- Input Definitions ----------
-# (label, min, max, default, step, unit)
 FIELDS = {
     "ph": ("pH", 0.0, 14.0, 8.85, 0.1, ""),
     "Hardness": ("Hardness", 0.0, 500.0, 188.92, 1.0, "mg/L"),
@@ -143,7 +140,6 @@ if model is None or metrics is None or data is None:
     )
     st.stop()
 
-# Navigation tabs
 tab_overview, tab_predict, tab_perf, tab_viz, tab_sample = st.tabs([
     "📊 Dashboard Overview",
     "🧪 Water Quality Prediction",
@@ -152,9 +148,6 @@ tab_overview, tab_predict, tab_perf, tab_viz, tab_sample = st.tabs([
     "🔍 Sample Testing",
 ])
 
-# ==========================================
-# A. Dashboard Overview
-# ==========================================
 with tab_overview:
     st.subheader("Dataset & Selected Model Overview")
     selected_name = metrics["selected_model"]
@@ -181,14 +174,10 @@ with tab_overview:
         "regulatory compliance."
     )
 
-# ==========================================
-# B. Water Quality Prediction
-# ==========================================
 with tab_predict:
     st.subheader("Predict Water Potability from New Readings")
     st.caption("Enter all 9 water-quality parameters below and click **Predict**.")
 
-    # Initialize session state defaults
     for key, (_, _, _, default, _, _) in FIELDS.items():
         if f"input_{key}" not in st.session_state:
             st.session_state[f"input_{key}"] = float(default)
@@ -240,9 +229,6 @@ with tab_predict:
             "Note: This is an ML estimate for educational purposes only, not a certified lab test."
         )
 
-# ==========================================
-# C. Model Performance
-# ==========================================
 with tab_perf:
     st.subheader("Algorithm Comparison (Test Set)")
 
@@ -268,9 +254,6 @@ with tab_perf:
             st.pyplot(fig)
             plt.close(fig)
 
-# ==========================================
-# D. Data Visualization
-# ==========================================
 with tab_viz:
     st.subheader("Exploratory Data Visualizations")
 
@@ -315,9 +298,6 @@ with tab_viz:
         st.pyplot(fig_imp)
         plt.close(fig_imp)
 
-# ==========================================
-# E. Sample Testing
-# ==========================================
 with tab_sample:
     st.subheader("Test on an Existing Dataset Sample")
     st.caption(
