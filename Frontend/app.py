@@ -16,7 +16,6 @@ import streamlit as st
 
 st.set_page_config(
     page_title="AquaCheck — Water Potability",
-    page_icon="💧",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -25,23 +24,38 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "data", "water_potability.csv")
 MODEL_PATH = os.path.join(BASE_DIR, "model", "water_model.joblib")
 METRICS_PATH = os.path.join(BASE_DIR, "model", "metrics.json")
+HERO_IMAGE_PATH = os.path.join(BASE_DIR, "Frontend", "assets", "hero_water.jpg")
 
 st.markdown(
     """
     <style>
+    @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+    }
     .stApp {
         background-color: #F4F9FB;
     }
     .hero {
         background: linear-gradient(135deg, #083344 0%, #0E5A70 100%);
         color: #FFFFFF;
-        padding: 1.6rem 2rem;
+        padding: 2rem 2.2rem;
         border-radius: 14px;
-        margin-bottom: 1.5rem;
+        margin: 0;
+        min-height: 230px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        animation: fadeSlideUp 0.6s ease-out;
+        box-shadow: 0 10px 24px rgba(8, 51, 68, 0.14);
     }
     .hero h1 {
         color: #FFFFFF !important;
-        margin: 0 0 0.3rem 0;
+        margin: 0 0 0.4rem 0;
         font-size: 2.1rem;
     }
     .hero p {
@@ -49,11 +63,29 @@ st.markdown(
         color: #CBEBF2;
         font-size: 0.98rem;
     }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        color: #E0F7FA;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 0.6rem;
+    }
+    [data-testid="stImage"] img {
+        border-radius: 14px;
+        box-shadow: 0 10px 24px rgba(8, 51, 68, 0.16);
+        max-height: 230px;
+        object-fit: cover;
+        animation: floatSlow 4s ease-in-out infinite;
+    }
     .result-box {
         padding: 1.25rem 1.5rem;
         border-radius: 12px;
         margin-top: 1rem;
         margin-bottom: 0.75rem;
+        animation: fadeSlideUp 0.4s ease-out;
     }
     .result-safe {
         background-color: #E3F6EC;
@@ -123,15 +155,21 @@ def render_confusion_matrix(cm, title):
 
 model, metrics, data = load_artifacts()
 
-st.markdown(
-    """
-    <div class="hero">
-      <h1>💧 AquaCheck — Water Potability Prediction</h1>
-      <p>Machine Learning portfolio project for water potability classification using Scikit-learn Pipelines.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+hero_left, hero_right = st.columns([1.35, 1], vertical_alignment="center")
+with hero_left:
+    st.markdown(
+        """
+        <div class="hero">
+          <div class="hero-badge">Water Quality ML</div>
+          <h1>AquaCheck — Water Potability Prediction</h1>
+          <p>Machine Learning portfolio project for water potability classification using Scikit-learn Pipelines.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with hero_right:
+    if os.path.exists(HERO_IMAGE_PATH):
+        st.image(HERO_IMAGE_PATH, width="stretch")
 
 if model is None or metrics is None or data is None:
     st.error(
@@ -140,12 +178,12 @@ if model is None or metrics is None or data is None:
     )
     st.stop()
 
-tab_overview, tab_predict, tab_perf, tab_viz, tab_sample = st.tabs([
-    "📊 Dashboard Overview",
-    "🧪 Water Quality Prediction",
-    "📈 Model Performance",
-    "📉 Data Visualization",
-    "🔍 Sample Testing",
+tab_predict, tab_overview, tab_perf, tab_viz, tab_sample = st.tabs([
+    "Water Quality Prediction",
+    "Dashboard Overview",
+    "Model Performance",
+    "Data Visualization",
+    "Sample Testing",
 ])
 
 with tab_overview:
@@ -209,7 +247,7 @@ with tab_predict:
             st.markdown(
                 f"""
                 <div class="result-box result-safe">
-                  <h3>✅ Predicted: Potable (1)</h3>
+                  <h3>Predicted: Potable (1)</h3>
                   <p>Estimated probability of being potable: <b>{prob_safe:.1%}</b></p>
                 </div>
                 """,
@@ -219,7 +257,7 @@ with tab_predict:
             st.markdown(
                 f"""
                 <div class="result-box result-unsafe">
-                  <h3>⚠️ Predicted: Not Potable (0)</h3>
+                  <h3>Predicted: Not Potable (0)</h3>
                   <p>Estimated probability of being potable: <b>{prob_safe:.1%}</b></p>
                 </div>
                 """,
