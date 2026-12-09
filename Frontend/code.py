@@ -10,7 +10,7 @@ st.set_page_config(
     page_title="AquaCheck — Water Potability",
     page_icon="💧",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------- Styling ----------
@@ -30,9 +30,11 @@ st.markdown(
         color: #0B3C4D;
     }
     .block-container {
-        max-width: 980px;
+        max-width: 100%;
         padding-top: 2rem;
         padding-bottom: 3rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
     }
 
     /* Hero Banner */
@@ -155,15 +157,15 @@ model, accuracy, columns, dataset_size, potable_medians = load_model()
 
 # ---------- Input definitions: label, min, max, default, step, unit ----------
 FIELDS = {
-    "ph": ("pH", 0.0, 14.0, 7.0, 0.1, ""),
-    "Hardness": ("Hardness", 40.0, 330.0, 200.0, 1.0, "mg/L"),
-    "Solids": ("Total Dissolved Solids", 300.0, 62000.0, 20000.0, 100.0, "ppm"),
-    "Chloramines": ("Chloramines", 0.0, 14.0, 7.0, 0.1, "ppm"),
-    "Sulfate": ("Sulfate", 120.0, 490.0, 330.0, 1.0, "mg/L"),
-    "Conductivity": ("Conductivity", 180.0, 760.0, 420.0, 1.0, "µS/cm"),
-    "Organic_carbon": ("Organic Carbon", 2.0, 29.0, 14.0, 0.1, "ppm"),
-    "Trihalomethanes": ("Trihalomethanes", 0.0, 125.0, 66.0, 0.5, "µg/L"),
-    "Turbidity": ("Turbidity", 1.0, 7.0, 3.5, 0.1, "NTU"),
+    "ph": ("pH", 0.0, 14.0, 8.85, 0.1, ""),
+    "Hardness": ("Hardness", 40.0, 330.0, 188.92, 1.0, "mg/L"),
+    "Solids": ("Total Dissolved Solids", 300.0, 62000.0, 32033.33, 100.0, "ppm"),
+    "Chloramines": ("Chloramines", 0.0, 14.0, 13.13, 0.1, "ppm"),
+    "Sulfate": ("Sulfate", 120.0, 490.0, 182.4, 1.0, "mg/L"),
+    "Conductivity": ("Conductivity", 180.0, 760.0, 479.79, 1.0, "µS/cm"),
+    "Organic_carbon": ("Organic Carbon", 2.0, 29.0, 12.07, 0.1, "ppm"),
+    "Trihalomethanes": ("Trihalomethanes", 0.0, 125.0, 77.67, 0.5, "µg/L"),
+    "Turbidity": ("Turbidity", 1.0, 7.0, 4.01, 0.1, "NTU"),
 }
 
 PRESETS = {
@@ -175,29 +177,6 @@ PRESETS = {
         "Solids": 55000.0,
     },
 }
-
-# ---------- Sidebar ----------
-with st.sidebar:
-    st.header("💧 AquaCheck")
-    st.caption("ML-powered water potability estimator")
-
-    preset = st.selectbox("Load a preset sample", ["Custom"] + list(PRESETS.keys()))
-    values = PRESETS.get(preset, {k: v[3] for k, v in FIELDS.items()})
-
-    st.divider()
-    st.subheader("Model Overview")
-    st.metric("Test Accuracy", f"{accuracy:.1%}")
-    st.caption(f"Algorithm: Random Forest (100 trees)\nDataset: {dataset_size:,} water samples")
-
-    st.divider()
-    st.subheader("Quick Reference")
-    st.markdown(
-        """
-        - **pH:** 6.5 – 8.5 (ideal drinking range)
-        - **Turbidity:** < 5.0 NTU
-        - **Chloramines:** < 4.0 ppm (typical)
-        """
-    )
 
 # ---------- Hero ----------
 st.markdown(
@@ -213,6 +192,9 @@ st.markdown(
 )
 
 # ---------- Inputs ----------
+preset = st.selectbox("Load a preset sample", ["Custom"] + list(PRESETS.keys()))
+values = PRESETS.get(preset, {k: v[3] for k, v in FIELDS.items()})
+
 st.markdown('<div class="section-card">', unsafe_allow_html=True)
 st.subheader("Water Test Readings")
 

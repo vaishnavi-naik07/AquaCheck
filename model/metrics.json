@@ -1,0 +1,79 @@
+{
+  "selected_model": "Decision Tree",
+  "selection_metric": "f1_score",
+  "dataset_total_samples": 3276,
+  "potable_samples": 1278,
+  "non_potable_samples": 1998,
+  "features": [
+    "ph",
+    "Hardness",
+    "Solids",
+    "Chloramines",
+    "Sulfate",
+    "Conductivity",
+    "Organic_carbon",
+    "Trihalomethanes",
+    "Turbidity"
+  ],
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 0.6098,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "confusion_matrix": [
+        [
+          400,
+          0
+        ],
+        [
+          256,
+          0
+        ]
+      ]
+    },
+    "Decision Tree": {
+      "accuracy": 0.596,
+      "precision": 0.4813,
+      "recall": 0.4531,
+      "f1_score": 0.4668,
+      "confusion_matrix": [
+        [
+          275,
+          125
+        ],
+        [
+          140,
+          116
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.6677,
+      "precision": 0.6484,
+      "recall": 0.3242,
+      "f1_score": 0.4323,
+      "confusion_matrix": [
+        [
+          355,
+          45
+        ],
+        [
+          173,
+          83
+        ]
+      ]
+    }
+  },
+  "rf_feature_importance": {
+    "ph": 0.1293,
+    "Hardness": 0.1231,
+    "Solids": 0.1125,
+    "Chloramines": 0.1157,
+    "Sulfate": 0.1276,
+    "Conductivity": 0.101,
+    "Organic_carbon": 0.0963,
+    "Trihalomethanes": 0.0958,
+    "Turbidity": 0.0987
+  }
+}

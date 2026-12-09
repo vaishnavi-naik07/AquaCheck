@@ -29,15 +29,15 @@ print(f"Test Accuracy: {accuracy:.2%}")
 
 # Example prediction on a new water sample
 sample = pd.DataFrame([{
-    "ph": 7.0,
-    "Hardness": 200.0,
-    "Solids": 20000.0,
-    "Chloramines": 7.0,
-    "Sulfate": 330.0,
-    "Conductivity": 420.0,
-    "Organic_carbon": 14.0,
-    "Trihalomethanes": 66.0,
-    "Turbidity": 3.5,
+    "ph": 8.85,
+    "Hardness": 188.92,
+    "Solids": 32033.33,
+    "Chloramines": 13.13,
+    "Sulfate": 182.4,
+    "Conductivity": 479.79,
+    "Organic_carbon": 12.07,
+    "Trihalomethanes": 77.67,
+    "Turbidity": 4.01,
 }])
 sample_pred = model.predict(sample)[0]
 print("Sample Prediction:", "Potable (Safe)" if sample_pred == 1 else "Not Potable (Unsafe)")

@@ -120,7 +120,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] bg-surface px-md py-lg sm:px-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <div class="max-w-[820px] mx-auto flex flex-col gap-lg">
+    <div class="w-full flex flex-col gap-lg">
 
       <!-- 1. Header -->
       <header class="flex flex-col gap-sm">
@@ -260,21 +260,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     (function () {
       const FIELDS = [
-        { key: 'ph', label: 'pH', unit: '0–14', min: 0, max: 14, defaultValue: 7.0, step: '0.1', rangeText: 'Typical range: 0–14' },
-        { key: 'hardness', label: 'Hardness', unit: 'mg/L', min: 40, max: 330, defaultValue: 200, step: '1', rangeText: 'Typical range: 40–330 mg/L' },
-        { key: 'solids', label: 'Total dissolved solids', unit: 'ppm', min: 300, max: 62000, defaultValue: 20000, step: '10', rangeText: 'Typical range: 300–62,000 ppm' },
-        { key: 'chloramines', label: 'Chloramines', unit: 'ppm', min: 0, max: 14, defaultValue: 7.0, step: '0.1', rangeText: 'Typical range: 0–14 ppm' },
-        { key: 'sulfate', label: 'Sulfate', unit: 'mg/L', min: 120, max: 490, defaultValue: 330, step: '1', rangeText: 'Typical range: 120–490 mg/L' },
-        { key: 'conductivity', label: 'Conductivity', unit: 'µS/cm', min: 180, max: 760, defaultValue: 420, step: '1', rangeText: 'Typical range: 180–760 µS/cm' },
-        { key: 'organic_carbon', label: 'Organic carbon', unit: 'ppm', min: 2, max: 29, defaultValue: 14, step: '0.1', rangeText: 'Typical range: 2–29 ppm' },
-        { key: 'trihalomethanes', label: 'Trihalomethanes', unit: 'µg/L', min: 0, max: 125, defaultValue: 66, step: '0.1', rangeText: 'Typical range: 0–125 µg/L' },
-        { key: 'turbidity', label: 'Turbidity', unit: 'NTU', min: 1, max: 7, defaultValue: 3.5, step: '0.1', rangeText: 'Typical range: 1–7 NTU' }
+        { key: 'ph', label: 'pH', unit: '0–14', min: 0, max: 14, defaultValue: 8.85, step: '0.1', rangeText: 'Typical range: 0–14' },
+        { key: 'hardness', label: 'Hardness', unit: 'mg/L', min: 40, max: 330, defaultValue: 188.92, step: '1', rangeText: 'Typical range: 40–330 mg/L' },
+        { key: 'solids', label: 'Total dissolved solids', unit: 'ppm', min: 300, max: 62000, defaultValue: 32033.33, step: '10', rangeText: 'Typical range: 300–62,000 ppm' },
+        { key: 'chloramines', label: 'Chloramines', unit: 'ppm', min: 0, max: 14, defaultValue: 13.13, step: '0.1', rangeText: 'Typical range: 0–14 ppm' },
+        { key: 'sulfate', label: 'Sulfate', unit: 'mg/L', min: 120, max: 490, defaultValue: 182.4, step: '1', rangeText: 'Typical range: 120–490 mg/L' },
+        { key: 'conductivity', label: 'Conductivity', unit: 'µS/cm', min: 180, max: 760, defaultValue: 479.79, step: '1', rangeText: 'Typical range: 180–760 µS/cm' },
+        { key: 'organic_carbon', label: 'Organic carbon', unit: 'ppm', min: 2, max: 29, defaultValue: 12.07, step: '0.1', rangeText: 'Typical range: 2–29 ppm' },
+        { key: 'trihalomethanes', label: 'Trihalomethanes', unit: 'µg/L', min: 0, max: 125, defaultValue: 77.67, step: '0.1', rangeText: 'Typical range: 0–125 µg/L' },
+        { key: 'turbidity', label: 'Turbidity', unit: 'NTU', min: 1, max: 7, defaultValue: 4.01, step: '0.1', rangeText: 'Typical range: 1–7 NTU' }
       ];
 
       const PRESETS = {
         typical: {
-          ph: 7.0, hardness: 200, solids: 20000, chloramines: 7.0,
-          sulfate: 330, conductivity: 420, organic_carbon: 14, trihalomethanes: 66, turbidity: 3.5
+          ph: 8.85, hardness: 188.92, solids: 32033.33, chloramines: 13.13,
+          sulfate: 182.4, conductivity: 479.79, organic_carbon: 12.07, trihalomethanes: 77.67, turbidity: 4.01
         },
         acidic: {
           ph: 4.2, hardness: 140, solids: 18500, chloramines: 6.2,
