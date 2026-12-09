@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aqua Check — Water Potability Predictor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B3C4D',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#204C5D',
+        'primary-container': '#E0F4FF',
+        'on-primary-container': '#001F2A',
+        'surface': '#F2F8FA',
+        'on-surface': '#0E1D24',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#161C20',
+        'surface-subtle': '#EBF2F6',
+        'on-surface-variant': '#41484B',
+        'outline': '#595F63',
+        'outline-variant': '#DDE3E8',
+        'success': '#198151',
+        'success-surface': '#DDF3E8',
+        'on-success-surface': '#00522F',
+        'danger': '#CA4138',
+        'danger-surface': '#FBE3E0',
+        'on-danger-surface': '#8F0F10',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Fraunces"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'result-fade-in': '280ms',
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'result-fade-in': '0ms',
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'result-fade-in': 'cubic-bezier(0.2, 0, 0, 1)',
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes resultFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-fade-in {
+      animation: resultFadeIn 280ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .result-fade-in {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] bg-surface px-md py-lg sm:px-lg sm:py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="max-w-[820px] mx-auto flex flex-col gap-lg">
+
+      <!-- 1. Header -->
+      <header class="flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-primary text-on-primary shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">water_drop</span>
+            </span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary text-balance">
+              Aqua Check
+            </h1>
+          </div>
+
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs rounded-full border border-outline-variant bg-surface-card px-md py-xs text-primary shrink-0">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums whitespace-nowrap">
+              Test accuracy: 79%
+            </span>
+          </span>
+        </div>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+          Enter your water test readings to see whether the sample looks safe to drink
+        </p>
+      </header>
+
+      <!-- Main Form Card -->
+      <main class="flex flex-col gap-lg">
+        <!-- COMPONENT: card-outlined -->
+        <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" aria-label="Water test readings form" class="rounded-md border border-outline-variant bg-surface-card p-lg sm:p-xl flex flex-col gap-lg">
+          <!-- 2. Preset selector -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-md pb-md border-b border-outline-variant">
+            <!-- COMPONENT: select-native -->
+            <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-xs w-full sm:w-72">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-card">
+                Start from
+              </span>
+              <select id="preset-select" class="w-full rounded border border-outline-variant bg-surface-card px-md py-sm font-body text-body-md text-on-surface-card focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-colors duration-state-change ease-state-change">
+                <option value="custom" data-design-text-token="body-md">Custom</option>
+                <option value="typical" data-design-text-token="body-md">Typical sample</option>
+                <option value="acidic" data-design-text-token="body-md">Very acidic</option>
+                <option value="hard" data-design-text-token="body-md">Very hard with high solids</option>
+              </select>
+            </label>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+              Choose a sample profile to prefill all nine readings, or enter your own values.
+            </p>
+          </div>
+
+          <!-- 3. Input form (3-column desktop, 2-column tablet, 1-column mobile) -->
+          <form id="water-form" novalidate class="flex flex-col gap-lg">
+            <div id="fields-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
+              <!-- Fields rendered & wired cleanly in markup -->
+            </div>
+
+            <!-- 4. Primary button + Empty state hint -->
+            <div class="flex flex-col gap-sm pt-xs">
+              <!-- COMPONENT: button-primary -->
+              <button id="check-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change ease-state-change">
+                <span id="check-btn-spinner" class="material-symbols-outlined text-title-lg hidden animate-spin" aria-hidden="true">progress_activity</span>
+                <span id="check-btn-label" data-design-text-token="label-lg">Check water quality</span>
+              </button>
+
+              <p id="empty-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">
+                Fill in the readings and press Check water quality
+              </p>
+            </div>
+          </form>
+        </section>
+
+        <!-- 5. Result card (hidden until first check) -->
+        <section id="result-section" aria-live="polite" class="hidden flex flex-col gap-md">
+          <article id="result-card" data-component-id="card-result-safe" data-component-type="card" data-component-variant="filled" class="rounded-md border border-l-4 p-lg flex flex-col gap-md">
+            <div class="flex items-start gap-md">
+              <span id="result-icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-primary font-label text-label-lg shrink-0" aria-hidden="true">✓</span>
+              <div class="flex flex-col gap-xs min-w-0">
+                <h2 id="result-heading" data-design-text-token="headline-md" class="font-headline text-headline-md">
+                  Potable (safe)
+                </h2>
+                <p id="result-summary" data-design-text-token="body-md" class="font-body text-body-md tabular-nums">
+                  The model rates this sample safe to drink with 84% confidence.
+                </p>
+              </div>
+            </div>
+
+            <!-- Probability progress bar -->
+            <div class="flex flex-col gap-xs pt-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">
+                  Probability of being safe
+                </span>
+                <span id="result-prob-label" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">
+                  84%
+                </span>
+              </div>
+              <div id="result-progress-track" role="progressbar" aria-label="Probability of being safe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="84" class="w-full h-3 rounded-full bg-surface-card/80 border border-outline-variant/60 overflow-hidden">
+                <div id="result-progress-fill" class="h-full rounded-full" style="width: 84%;"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Collapsible section: What influenced this result? -->
+          <div class="rounded-md border border-outline-variant bg-surface-card overflow-hidden">
+            <button id="importance-toggle" type="button" aria-expanded="false" aria-controls="importance-panel" class="w-full flex items-center justify-between gap-md px-lg py-md text-left hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-primary">
+                What influenced this result?
+              </span>
+              <span id="importance-chevron" class="material-symbols-outlined text-primary text-title-lg transition-transform duration-state-change" aria-hidden="true">
+                expand_more
+              </span>
+            </button>
+
+            <div id="importance-panel" hidden class="px-lg pb-lg pt-sm border-t border-outline-variant flex flex-col gap-md">
+              <div id="importance-chart" class="flex flex-col gap-sm">
+                <!-- Horizontal bar chart populated via JS -->
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Overall importance across the trained model.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 7. Footer disclaimer -->
+      <footer class="pt-sm border-t border-outline-variant">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center text-pretty">
+          This is a machine-learning estimate, not a lab test. Don&#39;t rely on it to decide whether water is safe to drink.
+        </p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FIELDS = [
+        { key: 'ph', label: 'pH', unit: '0–14', min: 0, max: 14, defaultValue: 7.0, step: '0.1', rangeText: 'Typical range: 0–14' },
+        { key: 'hardness', label: 'Hardness', unit: 'mg/L', min: 40, max: 330, defaultValue: 200, step: '1', rangeText: 'Typical range: 40–330 mg/L' },
+        { key: 'solids', label: 'Total dissolved solids', unit: 'ppm', min: 300, max: 62000, defaultValue: 20000, step: '10', rangeText: 'Typical range: 300–62,000 ppm' },
+        { key: 'chloramines', label: 'Chloramines', unit: 'ppm', min: 0, max: 14, defaultValue: 7.0, step: '0.1', rangeText: 'Typical range: 0–14 ppm' },
+        { key: 'sulfate', label: 'Sulfate', unit: 'mg/L', min: 120, max: 490, defaultValue: 330, step: '1', rangeText: 'Typical range: 120–490 mg/L' },
+        { key: 'conductivity', label: 'Conductivity', unit: 'µS/cm', min: 180, max: 760, defaultValue: 420, step: '1', rangeText: 'Typical range: 180–760 µS/cm' },
+        { key: 'organic_carbon', label: 'Organic carbon', unit: 'ppm', min: 2, max: 29, defaultValue: 14, step: '0.1', rangeText: 'Typical range: 2–29 ppm' },
+        { key: 'trihalomethanes', label: 'Trihalomethanes', unit: 'µg/L', min: 0, max: 125, defaultValue: 66, step: '0.1', rangeText: 'Typical range: 0–125 µg/L' },
+        { key: 'turbidity', label: 'Turbidity', unit: 'NTU', min: 1, max: 7, defaultValue: 3.5, step: '0.1', rangeText: 'Typical range: 1–7 NTU' }
+      ];
+
+      const PRESETS = {
+        typical: {
+          ph: 7.0, hardness: 200, solids: 20000, chloramines: 7.0,
+          sulfate: 330, conductivity: 420, organic_carbon: 14, trihalomethanes: 66, turbidity: 3.5
+        },
+        acidic: {
+          ph: 4.2, hardness: 140, solids: 18500, chloramines: 6.2,
+          sulfate: 310, conductivity: 480, organic_carbon: 16, trihalomethanes: 72, turbidity: 4.1
+        },
+        hard: {
+          ph: 7.6, hardness: 315, solids: 48500, chloramines: 8.8,
+          sulfate: 445, conductivity: 690, organic_carbon: 19, trihalomethanes: 88, turbidity: 5.2
+        }
+      };
+
+      const FEATURE_IMPORTANCE = [
+        { label: 'Sulfate', pct: 16 },
+        { label: 'pH', pct: 15 },
+        { label: 'Hardness', pct: 13 },
+        { label: 'Total dissolved solids', pct: 12 },
+        { label: 'Chloramines', pct: 11 },
+        { label: 'Conductivity', pct: 9 },
+        { label: 'Trihalomethanes', pct: 9 },
+        { label: 'Organic carbon', pct: 8 },
+        { label: 'Turbidity', pct: 7 }
+      ];
+
+      const fieldsGrid = document.getElementById('fields-grid');
+      const presetSelect = document.getElementById('preset-select');
+      const waterForm = document.getElementById('water-form');
+      const checkBtn = document.getElementById('check-btn');
+      const checkBtnSpinner = document.getElementById('check-btn-spinner');
+      const checkBtnLabel = document.getElementById('check-btn-label');
+      const emptyHint = document.getElementById('empty-hint');
+      const resultSection = document.getElementById('result-section');
+      const resultCard = document.getElementById('result-card');
+      const resultIcon = document.getElementById('result-icon');
+      const resultHeading = document.getElementById('result-heading');
+      const resultSummary = document.getElementById('result-summary');
+      const resultProbLabel = document.getElementById('result-prob-label');
+      const resultProgressTrack = document.getElementById('result-progress-track');
+      const resultProgressFill = document.getElementById('result-progress-fill');
+      const importanceToggle = document.getElementById('importance-toggle');
+      const importancePanel = document.getElementById('importance-panel');
+      const importanceChevron = document.getElementById('importance-chevron');
+      const importanceChart = document.getElementById('importance-chart');
+
+      // Render 9 input fields
+      FIELDS.forEach(function (field) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col gap-xs';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center justify-between gap-xs';
+
+        const labelEl = document.createElement('label');
+        labelEl.setAttribute('for', 'input-' + field.key);
+        labelEl.setAttribute('data-design-text-token', 'label-md');
+        labelEl.className = 'font-label text-label-md text-on-surface-card';
+        labelEl.textContent = field.label;
+
+        const rightMeta = document.createElement('div');
+        rightMeta.className = 'flex items-center gap-xs relative shrink-0';
+
+        const unitEl = document.createElement('span');
+        unitEl.setAttribute('data-design-text-token', 'label-sm');
+        unitEl.className = 'font-label text-label-sm text-on-surface-variant';
+        unitEl.textContent = field.unit;
+
+        // Tooltip trigger button
+        const tipBtn = document.createElement('button');
+        tipBtn.type = 'button';
+        tipBtn.setAttribute('data-component-id', 'button-icon');
+        tipBtn.setAttribute('data-component-type', 'button');
+        tipBtn.setAttribute('data-component-variant', 'icon');
+        tipBtn.setAttribute('aria-label', field.label + ' ' + field.rangeText);
+        tipBtn.setAttribute('aria-describedby', 'tooltip-' + field.key);
+        tipBtn.className = 'peer inline-flex items-center justify-center w-6 h-6 rounded-full text-on-surface-variant hover:bg-surface-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change';
+        tipBtn.innerHTML = '<span class="material-symbols-outlined text-body-sm" aria-hidden="true">info</span>';
+
+        const tooltipBox = document.createElement('span');
+        tooltipBox.id = 'tooltip-' + field.key;
+        tooltipBox.setAttribute('role', 'tooltip');
+        tooltipBox.className = 'pointer-events-none opacity-0 peer-hover:opacity-100 peer-focus-visible:opacity-100 transition-opacity duration-state-change absolute bottom-full right-0 mb-xs z-20 whitespace-nowrap rounded-sm bg-primary px-sm py-xs font-label text-label-sm text-on-primary';
+        tooltipBox.textContent = field.rangeText;
+
+        tipBtn.addEventListener('click', function () {
+          const isOpen = tooltipBox.classList.contains('opacity-100');
+          document.querySelectorAll('[role="tooltip"]').forEach(function (el) {
+            el.classList.remove('opacity-100');
+          });
+          if (!isOpen) {
+            tooltipBox.classList.add('opacity-100');
+          }
+        });
+
+        rightMeta.appendChild(unitEl);
+        rightMeta.appendChild(tipBtn);
+        rightMeta.appendChild(tooltipBox);
+        headerRow.appendChild(labelEl);
+        headerRow.appendChild(rightMeta);
+
+        const inputEl = document.createElement('input');
+        inputEl.id = 'input-' + field.key;
+        inputEl.name = field.key;
+        inputEl.type = 'number';
+        inputEl.step = field.step;
+        inputEl.inputMode = 'decimal';
+        inputEl.value = String(field.defaultValue);
+        inputEl.setAttribute('data-component-id', 'input-field-text');
+        inputEl.setAttribute('data-component-type', 'input-field');
+        inputEl.setAttribute('data-component-variant', 'number');
+        inputEl.className = 'w-full rounded border border-outline-variant bg-surface-card px-md py-sm font-body text-body-md text-on-surface-card tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 transition-colors duration-state-change ease-state-change';
+
+        const errorEl = document.createElement('span');
+        errorEl.id = 'error-' + field.key;
+        errorEl.setAttribute('role', 'alert');
+        errorEl.setAttribute('data-design-text-token', 'body-sm');
+        errorEl.className = 'font-body text-body-sm text-on-danger-surface hidden';
+
+        inputEl.addEventListener('input', function () {
+          presetSelect.value = 'custom';
+          validateField(field, inputEl, errorEl);
+        });
+
+        wrapper.appendChild(headerRow);
+        wrapper.appendChild(inputEl);
+        wrapper.appendChild(errorEl);
+        fieldsGrid.appendChild(wrapper);
+      });
+
+      // Render feature importance bar chart
+      FEATURE_IMPORTANCE.forEach(function (item) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 items-center gap-sm';
+
+        const nameEl = document.createElement('span');
+        nameEl.setAttribute('data-design-text-token', 'body-sm');
+        nameEl.className = 'col-span-5 sm:col-span-4 font-body text-body-sm text-on-surface-card truncate';
+        nameEl.textContent = item.label;
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'col-span-5 sm:col-span-6 h-2.5 rounded-full bg-surface-subtle overflow-hidden';
+
+        const barFill = document.createElement('div');
+        barFill.className = 'h-full rounded-full bg-primary';
+        barFill.style.width = Math.round((item.pct / 18) * 100) + '%';
+        barWrap.appendChild(barFill);
+
+        const pctEl = document.createElement('span');
+        pctEl.setAttribute('data-design-text-token', 'label-sm');
+        pctEl.className = 'col-span-2 font-label text-label-sm text-on-surface-variant text-right tabular-nums';
+        pctEl.textContent = item.pct + '%';
+
+        row.appendChild(nameEl);
+        row.appendChild(barWrap);
+        row.appendChild(pctEl);
+        importanceChart.appendChild(row);
+      });
+
+      function validateField(field, inputEl, errorEl) {
+        const raw = inputEl.value.trim();
+        const num = Number(raw);
+        const unitSuffix = field.key === 'ph' ? '' : ' ' + field.unit;
+
+        if (raw === '' || Number.isNaN(num)) {
+          inputEl.setAttribute('aria-invalid', 'true');
+          inputEl.setAttribute('aria-describedby', errorEl.id);
+          inputEl.classList.remove('border-outline-variant', 'bg-surface-card', 'text-on-surface-card');
+          inputEl.classList.add('border-danger', 'bg-danger-surface', 'text-on-danger-surface');
+          errorEl.textContent = field.label + ' must be between ' + field.min + ' and ' + field.max + unitSuffix;
+          errorEl.classList.remove('hidden');
+          return false;
+        }
+
+        if (num < field.min || num > field.max) {
+          inputEl.setAttribute('aria-invalid', 'true');
+          inputEl.setAttribute('aria-describedby', errorEl.id);
+          inputEl.classList.remove('border-outline-variant', 'bg-surface-card', 'text-on-surface-card');
+          inputEl.classList.add('border-danger', 'bg-danger-surface', 'text-on-danger-surface');
+          errorEl.textContent = field.label + ' must be between ' + field.min + ' and ' + field.max + unitSuffix;
+          errorEl.classList.remove('hidden');
+          return false;
+        }
+
+        inputEl.removeAttribute('aria-invalid');
+        inputEl.removeAttribute('aria-describedby');
+        inputEl.classList.remove('border-danger', 'bg-danger-surface', 'text-on-danger-surface');
+        inputEl.classList.add('border-outline-variant', 'bg-surface-card', 'text-on-surface-card');
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        return true;
+      }
+
+      // Preset selector change
+      presetSelect.addEventListener('change', function () {
+        const chosen = PRESETS[presetSelect.value];
+        if (!chosen) return;
+        FIELDS.forEach(function (field) {
+          const inputEl = document.getElementById('input-' + field.key);
+          const errorEl = document.getElementById('error-' + field.key);
+          inputEl.value = String(chosen[field.key]);
+          validateField(field, inputEl, errorEl);
+        });
+      });
+
+      // Collapsible feature importance toggle
+      importanceToggle.addEventListener('click', function () {
+        const expanded = importanceToggle.getAttribute('aria-expanded') === 'true';
+        importanceToggle.setAttribute('aria-expanded', String(!expanded));
+        importancePanel.hidden = expanded;
+        importanceChevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      /**
+       * Ready to wire to backend endpoint:
+       * POST /api/predict with 9 readings -> { prediction: 0|1, probability_safe: number }
+       */
+      async function predictWaterQuality(readings) {
+        const response = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readings)
+        });
+        if (!response.ok) {
+          throw new Error('Prediction request failed: ' + response.status);
+        }
+        return await response.json();
+      }
+
+      function renderResult(data) {
+        const pct = Math.round(data.probability_safe * 100);
+        const isSafe = data.prediction === 1;
+
+        resultSection.classList.remove('hidden');
+        resultCard.classList.remove('result-fade-in');
+        void resultCard.offsetWidth;
+        resultCard.classList.add('result-fade-in');
+
+        if (isSafe) {
+          resultCard.setAttribute('data-component-id', 'card-result-safe');
+          resultCard.className = 'rounded-md border border-success/30 border-l-4 border-l-success bg-success-surface text-on-success-surface p-lg flex flex-col gap-md result-fade-in';
+          resultIcon.className = 'inline-flex items-center justify-center w-9 h-9 rounded-full bg-success text-on-primary font-label text-label-lg shrink-0';
+          resultIcon.textContent = '✓';
+          resultHeading.textContent = 'Potable (safe)';
+          resultSummary.textContent = 'The model rates this sample safe to drink with ' + pct + '% confidence.';
+          resultProgressFill.className = 'h-full rounded-full bg-success';
+        } else {
+          resultCard.setAttribute('data-component-id', 'card-result-unsafe');
+          resultCard.className = 'rounded-md border border-danger/30 border-l-4 border-l-danger bg-danger-surface text-on-danger-surface p-lg flex flex-col gap-md result-fade-in';
+          resultIcon.className = 'inline-flex items-center justify-center w-9 h-9 rounded-full bg-danger text-on-primary font-label text-label-lg shrink-0';
+          resultIcon.textContent = '✕';
+          resultHeading.textContent = 'Not potable (unsafe)';
+          resultSummary.textContent = 'Only a ' + pct + '% chance of being safe.';
+          resultProgressFill.className = 'h-full rounded-full bg-danger';
+        }
+
+        resultProbLabel.textContent = pct + '%';
+        resultProgressTrack.setAttribute('aria-valuenow', String(pct));
+        resultProgressFill.style.width = pct + '%';
+      }
+
+      waterForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        let allValid = true;
+        let firstInvalid = null;
+        const payload = {};
+
+        FIELDS.forEach(function (field) {
+          const inputEl = document.getElementById('input-' + field.key);
+          const errorEl = document.getElementById('error-' + field.key);
+          const ok = validateField(field, inputEl, errorEl);
+          if (!ok) {
+            allValid = false;
+            if (!firstInvalid) firstInvalid = inputEl;
+          } else {
+            payload[field.key] = Number(inputEl.value);
+          }
+        });
+
+        if (!allValid) {
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        checkBtn.disabled = true;
+        checkBtn.setAttribute('aria-busy', 'true');
+        checkBtnSpinner.classList.remove('hidden');
+        checkBtnLabel.textContent = 'Checking sample...';
+
+        try {
+          const result = await predictWaterQuality(payload);
+          emptyHint.classList.add('hidden');
+          renderResult(result);
+        } finally {
+          checkBtn.disabled = false;
+          checkBtn.removeAttribute('aria-busy');
+          checkBtnSpinner.classList.add('hidden');
+          checkBtnLabel.textContent = 'Check water quality';
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
